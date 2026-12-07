@@ -32,6 +32,7 @@ function LockScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="center"><form className="lock card" onSubmit={submit}>
       <div className="brand" style={{ fontSize: 26 }}>RESET <b>Fleet</b></div>
+      <a className="site-link" href="https://reset-fleet.pages.dev">RESET site</a>
       <p className="mut small">{first ? `Set a passcode for this device (${MIN_PASSCODE}+ characters). It is stored only here, as a salted hash. Write it down: it cannot be recovered.` : "Enter your passcode."}</p>
       <Field label="Passcode" type="password" value={p1} onChange={setP1} />
       {first && <Field label="Confirm passcode" type="password" value={p2} onChange={setP2} />}
@@ -87,7 +88,7 @@ function Desk({ onLock }: { onLock: () => void }) {
       <header className="top">
         <div className="top-row">
           <div className="brand">RESET <b>Fleet</b></div>
-          <div className="row"><button className="btn sm" onClick={() => setBackup(true)}>Backup</button><button className="btn sm" onClick={onLock}>Lock</button></div>
+          <div className="row top-actions"><a className="site-link" href="https://reset-fleet.pages.dev">RESET site</a><button className="btn sm" onClick={() => setBackup(true)}>Backup</button><button className="btn sm" onClick={onLock}>Lock</button></div>
         </div>
         <nav className="tabs" aria-label="Sections">{TABS.map((t) => <button key={t} className={`tab${t === tab ? " on" : ""}`} onClick={() => setTab(t)}>{t}</button>)}</nav>
       </header>

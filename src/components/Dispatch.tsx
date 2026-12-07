@@ -62,7 +62,7 @@ export function Dispatch({ s, set }: { s: AppState; set: Set }) {
             <div className="row" style={{ justifyContent: "space-between" }}><b style={{ fontSize: 20 }}>{m(ev.perTotalMile)}/mile all-in</b><span className={`badge ${verdict[1]}`}>{verdict[0]}</span></div>
             <div className="small">Loaded {m(ev.perLoadedMile)}/mi · total miles {ev.totalMiles} · est. fuel {fmtMoney(ev.fuel)} · after fuel {fmtMoney(ev.netAfterFuel)} ({m(ev.netPerMile)}/mi)</div>
             <div className="small">Your fee: <b>{fmtMoney(ev.fee)}</b> ({truck?.feePct || 0}%)</div>
-            {ev.verdict !== "take" && truck && <div className="small" style={{ color: "var(--amber)" }}>To hit your {m(num(truck.targetPerMile))}/mile target, ask for {fmtMoney(ev.rateNeeded)}.</div>}
+            {ev.verdict !== "take" && truck && <div className="small" style={{ color: "var(--paper)" }}>To hit your {m(num(truck.targetPerMile))}/mile target, ask for {fmtMoney(ev.rateNeeded)}.</div>}
             <button className="btn sm pri" style={{ marginTop: 8 }} disabled={!truck} onClick={saveRun}>Save as a run</button>
           </div>
         ) : <Empty>Enter a rate and miles to see $/mile, fuel and your fee.</Empty>}
