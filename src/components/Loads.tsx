@@ -50,7 +50,7 @@ export function Loads({ s, set, onOpen, onTemplates }: { s: AppState; set: Set; 
       <Section title="Needs attention" hi={attention.length > 0}>
         {attention.length === 0 ? <Empty>Nothing needs attention.</Empty> : (
           <ul className="list">{attention.map((a, i) => (
-            <li key={i}><button className="li-btn" onClick={() => onOpen(a.load.id)}><b>{a.load.loadRef} · {a.load.shipperName}</b><div className="small" style={{ color: "var(--amber)" }}>{a.reason}</div></button></li>))}</ul>
+            <li key={i}><button className="li-btn" onClick={() => onOpen(a.load.id)}><b>{a.load.loadRef} · {a.load.shipperName}</b><div className="small" style={{ color: "var(--paper)" }}>{a.reason}</div></button></li>))}</ul>
         )}
       </Section>
       <Section title="Loads by status"><Bars rows={LOAD_STATUSES.map((st) => ({ label: st, value: s.loads.filter((l) => l.status === st).length }))} /></Section>

@@ -34,7 +34,7 @@ export function Overview({ s, onGo }: { s: AppState; onGo?: (tab: string) => voi
       {onGo && <WeeklyReviewCard s={s} />}
       <div className="grid g3">
         <div className="card"><div className="mut small">DAILY PACE</div><b>10 intros a day to start, then 20-30 as replies roll in</b></div>
-        <div className="card hi"><div className="mut small" style={{ color: "var(--amber)" }}>THE PLAY</div><b>Lock in your broker partner, then fill the Load Line and let the cadence run.</b></div>
+        <div className="card hi"><div className="mut small" style={{ color: "var(--paper)" }}>THE PLAY</div><b>Lock in your broker partner, then fill the Load Line and let the cadence run.</b></div>
       </div>
     </div>
   );
@@ -250,7 +250,7 @@ export function Analytics({ s, onOpen }: { s: AppState; onOpen: (id: string) => 
         {due.length === 0 ? <Empty>No follow-ups due</Empty> : (
           <ul className="list">{due.map((d) => (
             <li key={`${d.card.id}-${d.which}`}><button className="li-btn row" style={{ justifyContent: "space-between" }} onClick={() => onOpen(d.card.id)}>
-              <span>{d.card.company} · {d.which}</span><span style={{ color: d.overdue ? "var(--red)" : "var(--amber)" }}>{d.overdue ? `Overdue (${d.date})` : "Today"}</span>
+              <span>{d.card.company} · {d.which}</span><span style={{ color: d.overdue ? "var(--red)" : "var(--paper)" }}>{d.overdue ? `Overdue (${d.date})` : "Today"}</span>
             </button></li>))}</ul>
         )}
       </Section>

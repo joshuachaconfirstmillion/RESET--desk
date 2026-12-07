@@ -4,8 +4,8 @@
   "start_url": "/RESET--desk/",
   "scope": "/RESET--desk/",
   "display": "standalone",
-  "background_color": "#0f1a14",
-  "theme_color": "#0f1a14",
+  "background_color": "#070d14",
+  "theme_color": "#070d14",
   "icons": [
     { "src": "/RESET--desk/icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "/RESET--desk/icon-512.png", "sizes": "512x512", "type": "image/png" },
