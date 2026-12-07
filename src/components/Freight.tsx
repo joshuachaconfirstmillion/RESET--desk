@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { STAGES, LOAD_STATUSES, CONTRACT_STATUSES, type AppState, type Contract, type Shipper, type Stage } from "../lib/types";
 import { computeMetrics, daysUntil, fmtMoney, fmtPct, followUpsDue, moveStage, pipelineCSV, todayISO, uid, importMissingSeed } from "../lib/logic";
 import { Bars, Drawer, Empty, Field, Metric, Section, download } from "./ui";
+import { Attachments } from "./Attachments";
 import { moveLead, stationForStage, toggleCheck } from "../lib/speedee";
 import { StationPanel } from "./Station";
 import { NextBestActions, WeeklyReviewCard } from "./Insights";
@@ -139,6 +140,7 @@ export function ShipperDrawer({ id, s, set, onClose }: { id: string; s: AppState
       </div>
       <Field label="Reply (logging one stops the follow-up cadence)" area value={c.reply} onChange={(v) => patch({ reply: v })} />
       <Field label="My notes" area value={c.userNotes} onChange={(v) => patch({ userNotes: v })} />
+      <Section title="Attachments"><Attachments ownerType="shipper" ownerId={c.id} /></Section>
       <label className="chk"><input type="checkbox" checked={c.doNotContact} onChange={(e) => patch({ doNotContact: e.target.checked })} /> Do not contact</label>
     </Drawer>
   );

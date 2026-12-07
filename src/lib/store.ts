@@ -1,5 +1,6 @@
 import { useCallback, useSyncExternalStore } from "react";
 import { migrate, seededState } from "./logic";
+import { clearAllFiles } from "./files";
 import { normalizeState } from "./speedee";
 import type { AppState } from "./types";
 
@@ -29,7 +30,12 @@ export function setState(f: (s: AppState) => AppState): void {
   listeners.forEach((l) => l());
 }
 export function replaceState(s: AppState) { setState(() => s); }
-export function resetAll() { localStorage.removeItem(KEY); state = null; listeners.forEach((l) => l()); }
+export function resetAll() {
+  localStorage.removeItem(KEY);
+  state = null;
+  void clearAllFiles().catch(() => {});
+  listeners.forEach((l) => l());
+}
 
 export function useAppState(): [AppState, (f: (s: AppState) => AppState) => void] {
   const s = useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb); }, getState);

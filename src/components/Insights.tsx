@@ -4,15 +4,27 @@ import { Section } from "./ui";
 
 export function NextBestActions({ s, onGo }: { s: AppState; onGo: (tab: string) => void }) {
   const acts = nextBestActions(s);
+  const [first, ...rest] = acts;
   return (
     <Section title="Next best action" hi>
-      <ul className="list">
-        {acts.map((a, i) => (
-          <li key={a.id}><button className="li-btn" onClick={() => onGo(a.tab)}>
-            <b>{i + 1}. {a.title}</b><div className="small mut">{a.detail}</div>
-          </button></li>
-        ))}
-      </ul>
+      {first && (
+        <button className="li-btn" onClick={() => onGo(first.tab)}>
+          <b className="hero-title">{first.title}</b>
+          <div className="small mut">{first.detail}</div>
+        </button>
+      )}
+      {rest.length > 0 && (
+        <details className="inline-fold">
+          <summary>{rest.length} more</summary>
+          <ul className="list">
+            {rest.map((a) => (
+              <li key={a.id}><button className="li-btn" onClick={() => onGo(a.tab)}>
+                <b>{a.title}</b><div className="small mut">{a.detail}</div>
+              </button></li>
+            ))}
+          </ul>
+        </details>
+      )}
     </Section>
   );
 }

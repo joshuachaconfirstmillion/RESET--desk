@@ -72,3 +72,17 @@ export type AppState = {
   version: 1; shippers: Shipper[]; contracts: Contract[]; batches: Batch[]; loads: Load[];
   calls: CallLog[]; trucks: Truck[]; dispatches: DispatchRun[];
 };
+
+/** On-device files. The bytes live in IndexedDB; backups carry them as base64. */
+export const ATTACHMENT_TYPES = ["rate_con", "bol", "pod", "invoice", "other"] as const;
+export type AttachmentType = (typeof ATTACHMENT_TYPES)[number];
+export const ATTACHMENT_LABELS: Record<AttachmentType, string> = {
+  rate_con: "Rate con", bol: "BOL", pod: "POD", invoice: "Invoice", other: "Other",
+};
+export type AttachmentOwner = "load" | "shipper";
+export type AttachmentMeta = {
+  id: string; ownerType: AttachmentOwner; ownerId: string;
+  name: string; type: AttachmentType; mime: string; size: number; addedAt: string;
+};
+/** Backup copy of a file. Absent on older backups, which still load. */
+export type AttachmentBackup = AttachmentMeta & { data: string };

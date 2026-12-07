@@ -1,7 +1,7 @@
 import { SEED_CONTRACTS, SEED_SHIPPERS } from "./seed";
 import {
-  DOC_TYPES, LOAD_STATUSES, STAGES,
-  type AppState, type Contract, type DocType, type Load, type LoadDoc, type LoadStatus, type Shipper, type Stage,
+  ATTACHMENT_TYPES, DOC_TYPES, LOAD_STATUSES, STAGES,
+  type AppState, type AttachmentBackup, type AttachmentType, type Contract, type DocType, type Load, type LoadDoc, type LoadStatus, type Shipper, type Stage,
 } from "./types";
 
 export const uid = () =>
@@ -195,11 +195,49 @@ export const fmtMoney = (n: number) => n.toLocaleString("en-US", { style: "curre
 export const fmtPct = (n: number | null) => (n === null ? "-" : `${(n * 100).toFixed(0)}%`);
 
 /* ---------- backup validation ---------- */
-export function parseBackup(text: string): AppState {
+export const LARGE_BACKUP_BYTES = 8 * 1024 * 1024;
+
+const ATTACHMENT_TYPE_SET = new Set<string>(ATTACHMENT_TYPES);
+
+function sanitizeAttachment(raw: unknown): AttachmentBackup | null {
+  if (!raw || typeof raw !== "object") return null;
+  const a = raw as Partial<AttachmentBackup>;
+  if (typeof a.id !== "string" || typeof a.ownerId !== "string" || typeof a.name !== "string" || typeof a.data !== "string") return null;
+  if (a.ownerType !== "load" && a.ownerType !== "shipper") return null;
+  if (typeof a.type !== "string" || !ATTACHMENT_TYPE_SET.has(a.type)) return null;
+  return {
+    id: a.id, ownerType: a.ownerType, ownerId: a.ownerId, name: a.name,
+    type: a.type as AttachmentType, mime: typeof a.mime === "string" ? a.mime : "application/octet-stream",
+    size: typeof a.size === "number" ? a.size : 0, addedAt: typeof a.addedAt === "string" ? a.addedAt : "",
+    data: a.data,
+  };
+}
+
+/** `attachments === null` means an older backup that did not mention files. */
+export function readBackup(text: string): { state: AppState; attachments: AttachmentBackup[] | null } {
   const d = JSON.parse(text);
   if (!d || d.version !== 1 || !Array.isArray(d.shippers) || !Array.isArray(d.contracts) || !Array.isArray(d.batches) || !Array.isArray(d.loads))
     throw new Error("Not a RESET Fleet backup file");
-  return migrate(d);
+  const hasFiles = Object.prototype.hasOwnProperty.call(d, "attachments");
+  const attachments = hasFiles ? (Array.isArray(d.attachments) ? (d.attachments as unknown[]).map(sanitizeAttachment).filter((x): x is AttachmentBackup => !!x) : []) : null;
+  delete d.attachments;
+  return { state: migrate(d), attachments };
+}
+
+export function parseBackup(text: string): AppState {
+  return readBackup(text).state;
+}
+
+export function isLargeBackup(bytes: number): boolean {
+  return bytes >= LARGE_BACKUP_BYTES;
+}
+
+/** Checking off Rate con / BOL / POD / Invoice when a matching file is saved. */
+export function receiveDoc(load: Load, kind: string, today = todayISO()): Load {
+  if (kind !== "rate_con" && kind !== "bol" && kind !== "pod" && kind !== "invoice") return load;
+  const cur = load.docs?.[kind];
+  if (!cur || cur.received) return load;
+  return { ...load, docs: { ...load.docs, [kind]: { ...cur, received: true, receivedAt: cur.receivedAt || today } } };
 }
 
 /** Fills fields added after v1 so older backups and stored data keep loading. */
