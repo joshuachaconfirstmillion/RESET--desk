@@ -98,15 +98,23 @@ header.top {
 }
 .site-link:hover { color: #fff; }
 
+.tab-bar {
+  display: flex;
+  align-items: flex-end;
+  max-width: 1100px;
+  margin: 6px auto 0;
+  gap: 2px;
+}
 .tabs {
   display: flex;
   gap: 4px;
   overflow-x: auto;
-  max-width: 1100px;
-  margin: 6px auto 0;
+  flex: 1;
+  min-width: 0;
   padding-bottom: 6px;
   scrollbar-width: none;
 }
+.more-tab { flex: none; margin-bottom: 6px; }
 .tab {
   white-space: nowrap;
   min-height: 44px;
@@ -306,9 +314,27 @@ pre.tpl {
 .lock .site-link { margin: 2px 0 10px; }
 .err { color: var(--red); font-size: 14px; }
 
+.dash { display: flex; flex-direction: column; gap: 18px; padding-top: 18px; }
+.dash > .card, .dash > section.card { margin-top: 0; }
+.hero-title { display: block; font-size: 1.35rem; font-weight: 500; letter-spacing: -0.03em; color: var(--paper); line-height: 1.25; }
+.page-kicker { margin: 16px 0 0; color: var(--muted); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; }
+.more-sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 1100px; margin: 0 auto; padding: 4px 12px 12px; }
+.more-item { min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--ink-2); color: var(--fg); font-weight: 500; cursor: pointer; }
+.more-item.on { background: #fff; color: #111; border-color: #fff; }
+.fold, .inline-fold { border: 1px solid var(--line); border-radius: 1.15rem; background: var(--ink-3); padding: 4px 16px 12px; }
+.inline-fold { margin-top: 8px; background: transparent; border: 0; padding: 0; }
+.fold summary, .inline-fold summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; color: var(--paper); font-weight: 500; }
+.inline-fold summary { min-height: 36px; color: var(--muted); font-size: 13px; font-weight: 500; }
+.fold-h { margin: 16px 0 8px; font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; color: var(--paper); }
+.attach { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.attach-list select, .attach-list input { width: auto; flex: 1; min-width: 0; }
+.attach-list .row { align-items: center; }
+
 @media (max-width: 420px) {
   .brand { font-size: 0.95rem; }
   .top-actions { gap: 4px; }
   .btn.sm { padding: 0 0.7rem; }
+  .tab { padding: 0 10px; }
   .bars .row { grid-template-columns: 92px 1fr 28px; gap: 6px; }
+  .more-sheet { grid-template-columns: 1fr; }
 }

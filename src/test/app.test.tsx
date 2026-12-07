@@ -28,7 +28,9 @@ describe("app", () => {
     fireEvent.change(a, { target: { value: "abcdef" } });
     fireEvent.change(b, { target: { value: "abcdef" } });
     fireEvent.click(screen.getByText("Create passcode"));
-    await waitFor(() => expect(screen.getByText("Pipeline funnel")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Next best action")).toBeTruthy());
+    fireEvent.click(screen.getByText("More", { selector: "button.tab" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Overview" }));
     expect(screen.getByText("Prospect").parentElement?.textContent).toContain("32");
     fireEvent.click(screen.getByText("Loads", { selector: "button.tab" }));
     expect(screen.getByText("Nothing needs attention.")).toBeTruthy();
@@ -42,15 +44,20 @@ describe("speedee tabs", () => {
     const [a, b] = screen.getAllByLabelText(/passcode/i);
     fireEvent.change(a, { target: { value: "abcdef" } }); fireEvent.change(b, { target: { value: "abcdef" } });
     fireEvent.click(screen.getByText("Create passcode"));
-    await waitFor(() => expect(screen.getByText("Pipeline funnel")).toBeTruthy());
-    for (const tab of ["Load Line", "Calls", "Follow-ups", "Loads", "Dispatch", "Dashboard", "Pipeline", "Shippers", "Batches", "Contracts", "Analytics", "Overview"]) {
+    await waitFor(() => expect(screen.getByText("Next best action")).toBeTruthy());
+    for (const tab of ["Load Line", "Calls", "Loads", "Documents", "Dashboard"]) {
       fireEvent.click(screen.getByText(tab, { selector: "button.tab" }));
+    }
+    for (const tab of ["Follow-ups", "Dispatch", "Overview", "Pipeline", "Shippers", "Batches", "Contracts", "Analytics"]) {
+      fireEvent.click(screen.getByText("More", { selector: "button.tab" }));
+      fireEvent.click(screen.getByRole("menuitem", { name: tab }));
     }
     fireEvent.click(screen.getByText("Calls", { selector: "button.tab" }));
     expect(screen.getAllByText(/No one queued for this block/).length).toBe(2);
     fireEvent.click(screen.getByText("Load Line", { selector: "button.tab" }));
     expect(screen.getByText(/Every load, same 13 stations/)).toBeTruthy();
-    fireEvent.click(screen.getByText("Dispatch", { selector: "button.tab" }));
+    fireEvent.click(screen.getByText("More", { selector: "button.tab" }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Dispatch" }));
     expect(screen.getByText(/Add your first truck profile/)).toBeTruthy();
     fireEvent.click(screen.getByText("Dashboard", { selector: "button.tab" }));
     expect(screen.getByText("Next best action")).toBeTruthy();

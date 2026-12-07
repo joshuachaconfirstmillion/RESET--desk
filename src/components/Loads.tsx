@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { DOC_LABELS, DOC_TYPES, LOAD_STATUSES, type AppState, type DocType, type Load, type LoadStatus } from "../lib/types";
-import { atLeastStage, fmtMoney, loadMath, loadsCSV, needsAttention, newLoad, statusIndex, todayISO, uid } from "../lib/logic";
+import { atLeastStage, fmtMoney, loadMath, loadsCSV, needsAttention, newLoad, receiveDoc, statusIndex, todayISO, uid } from "../lib/logic";
+import { deleteFilesFor } from "../lib/files";
+import { Attachments } from "./Attachments";
 import { renderTemplate, TEMPLATES } from "../lib/templates";
 import { moveLoad, toggleCheck, vetVerdict } from "../lib/speedee";
 import type { Station } from "../lib/types";
@@ -134,7 +136,9 @@ export function LoadDrawer({ id, s, set, onClose, onTemplates }: { id: string; s
   };
   const del = () => {
     if (!confirm(`Delete load ${l.loadRef}? This cannot be undone.`)) return;
-    set((st) => ({ ...st, loads: st.loads.filter((x) => x.id !== id) })); onClose();
+    set((st) => ({ ...st, loads: st.loads.filter((x) => x.id !== id) }));
+    void deleteFilesFor("load", id);
+    onClose();
   };
   return (
     <Drawer title={`${l.loadRef} · ${l.shipperName}`} onClose={onClose}>
@@ -181,6 +185,7 @@ export function LoadDrawer({ id, s, set, onClose, onTemplates }: { id: string; s
             <input type="date" style={{ width: 170 }} aria-label={`${DOC_LABELS[d]} date`} value={l.docs[d].receivedAt} onChange={(e) => setDoc(d, { receivedAt: e.target.value })} />
           </div>
         ))}
+        <Attachments ownerType="load" ownerId={l.id} onTagged={(kind) => { const next = receiveDoc(l, kind); if (next !== l) patch({ docs: next.docs }); }} />
       </Section>
 
       <Section title="Check-call log (you type these in; the app calls no one)">
