@@ -37,6 +37,15 @@ export function resetAll() {
   listeners.forEach((l) => l());
 }
 
+/** Drop the in-memory copy of the desk. localStorage is left as-is so a later unlock can read it. */
+export function releaseCachedState(): void {
+  state = null;
+}
+
+export function hasCachedState(): boolean {
+  return state !== null;
+}
+
 export function useAppState(): [AppState, (f: (s: AppState) => AppState) => void] {
   const s = useSyncExternalStore((cb) => { listeners.add(cb); return () => listeners.delete(cb); }, getState);
   const set = useCallback((f: (s: AppState) => AppState) => setState(f), []);

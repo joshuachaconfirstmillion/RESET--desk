@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { hasPasscode, isUnlocked, lockNow, MIN_PASSCODE, removePasscode, setPasscode, unlock } from "../lib/lock";
-import { replaceState, requestPersistence, resetAll, useAppState } from "../lib/store";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { hasPasscode, hiddenTooLong, idleTooLong, isUnlocked, lockNow, MIN_PASSCODE, removePasscode, setPasscode, unlock, watchIdleLock } from "../lib/lock";
+import { releaseCachedState, replaceState, requestPersistence, resetAll, useAppState } from "../lib/store";
 import { isLargeBackup, readBackup, todayISO } from "../lib/logic";
 import { exportAttachmentBackups, formatBytes, replaceAllFiles, storageReport } from "../lib/files";
 import { Analytics, Batches, Contracts, Overview, Pipeline, ShipperDrawer, Shippers } from "./Freight";
@@ -117,7 +117,11 @@ function Desk({ onLock }: { onLock: () => void }) {
       <header className="top">
         <div className="top-row">
           <div className="brand">RESET <b>Fleet</b></div>
-          <div className="row top-actions"><a className="site-link" href="https://reset-fleet.pages.dev">RESET site</a><button className="btn sm" onClick={() => setBackup(true)}>Backup</button><button className="btn sm" onClick={onLock}>Lock</button></div>
+          <div className="row top-actions">
+            <a className="site-link" href="https://reset-fleet.pages.dev">RESET site</a>
+            <button type="button" className="btn sm" onClick={() => setBackup(true)}>Backup</button>
+            <button type="button" className="btn logout" onClick={onLock}>Log out</button>
+          </div>
         </div>
         <div className="tab-bar">
           <nav className="tabs" aria-label="Sections">
@@ -155,9 +159,36 @@ function Desk({ onLock }: { onLock: () => void }) {
   );
 }
 
+function useAutoLock(enabled: boolean, onLock: () => void) {
+  const onLockRef = useRef(onLock);
+  onLockRef.current = onLock;
+  useEffect(() => {
+    if (!enabled) return;
+    return watchIdleLock(() => onLockRef.current());
+  }, [enabled]);
+}
+
+function initiallyUnlocked(): boolean {
+  if (!isUnlocked()) return false;
+  if (hiddenTooLong() || idleTooLong()) {
+    lockNow();
+    return false;
+  }
+  return true;
+}
+
 export default function App() {
-  const [ok, setOk] = useState(isUnlocked());
-  useEffect(() => { if (ok) requestPersistence(); }, [ok]);
+  const [ok, setOk] = useState(initiallyUnlocked);
+  const lock = useCallback(() => {
+    lockNow();
+    releaseCachedState();
+    setOk(false);
+  }, []);
+  useEffect(() => {
+    if (ok) requestPersistence();
+    else releaseCachedState();
+  }, [ok]);
+  useAutoLock(ok, lock);
   if (!ok) return <LockScreen onDone={() => setOk(true)} />;
-  return <Desk onLock={() => { lockNow(); setOk(false); }} />;
+  return <Desk onLock={lock} />;
 }
