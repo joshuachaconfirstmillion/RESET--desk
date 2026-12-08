@@ -82,6 +82,13 @@ header.top {
   margin-left: auto;
   flex-wrap: wrap;
   justify-content: flex-end;
+  max-width: 100%;
+}
+
+.logout {
+  flex: none;
+  min-height: 44px;
+  padding: 0 1rem;
 }
 
 .site-link {
@@ -333,6 +340,7 @@ pre.tpl {
 @media (max-width: 420px) {
   .brand { font-size: 0.95rem; }
   .top-actions { gap: 4px; }
+  .logout { padding: 0 0.85rem; }
   .btn.sm { padding: 0 0.7rem; }
   .tab { padding: 0 10px; }
   .bars .row { grid-template-columns: 92px 1fr 28px; gap: 6px; }
