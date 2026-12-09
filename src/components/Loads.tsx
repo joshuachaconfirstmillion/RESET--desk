@@ -8,6 +8,7 @@ import { moveLoad, toggleCheck, vetVerdict } from "../lib/speedee";
 import type { Station } from "../lib/types";
 import { StationPanel, VettingPanel } from "./Station";
 import { Bars, Drawer, Empty, Field, Section, copyText, download } from "./ui";
+import { PaperworkPanel } from "./Paperwork";
 
 type Set = (f: (s: AppState) => AppState) => void;
 
@@ -37,9 +38,12 @@ export function TemplatesPanel({ load, onClose }: { load: Load | null; onClose: 
 
 const money = (v: number | null) => (v === null ? "-" : fmtMoney(v));
 
+const patchLoad = (set: Set, id: string, p: Partial<Load>) => set((st) => ({ ...st, loads: st.loads.map((x) => (x.id === id ? { ...x, ...p } : x)) }));
+
 export function Loads({ s, set, onOpen, onTemplates }: { s: AppState; set: Set; onOpen: (id: string) => void; onTemplates: (id: string | null) => void }) {
   const [filter, setFilter] = useState<string>("All");
   const [adding, setAdding] = useState(false);
+  const [paperId, setPaperId] = useState("");
   const attention = needsAttention(s.loads);
   const rows = s.loads.filter((l) => filter === "All" || l.status === filter);
   return (
@@ -49,6 +53,7 @@ export function Loads({ s, set, onOpen, onTemplates }: { s: AppState; set: Set; 
         <button className="btn" onClick={() => onTemplates(null)}>Templates</button>
         <button className="btn" onClick={() => download("loads.csv", loadsCSV(s.loads), "text/csv")}>Export loads CSV</button>
       </div>
+      <PaperworkPanel load={s.loads.find((l) => l.id === paperId) ?? null} loads={s.loads} onPick={setPaperId} onChange={(id, p) => patchLoad(set, id, p)} />
       <Section title="Needs attention" hi={attention.length > 0}>
         {attention.length === 0 ? <Empty>Nothing needs attention.</Empty> : (
           <ul className="list">{attention.map((a, i) => (
@@ -68,7 +73,11 @@ export function Loads({ s, set, onOpen, onTemplates }: { s: AppState; set: Set; 
                 <b>{l.loadRef}</b> · {l.shipperName} <span className="badge amber">{l.status}</span>
                 <div className="small mut">{l.origin || "?"} → {l.destination || "?"} · pickup {l.pickupDate || "-"}</div>
                 <div className="small">Rate {money(m.rate)} · margin {money(m.margin)} · commission {money(m.commission)}</div>
-              </button></li>);
+              </button>
+              {l.ai?.missing && l.ai.missing.length > 0 && (
+                <ul className="ai-missing" aria-label={`Missing on ${l.loadRef}`}>{l.ai.missing.map((item) => <li key={item}>{item}</li>)}</ul>
+              )}
+              </li>);
           })}</ul>
         )}
       </div>
@@ -157,6 +166,7 @@ export function LoadDrawer({ id, s, set, onClose, onTemplates }: { id: string; s
           <div><div className="mut small">COMMISSION</div><b>{money(m.commission)}</b></div>
         </div>
       </div>
+      <PaperworkPanel load={l} onChange={(loadId, p) => patchLoad(set, loadId, p)} />
       <button className="btn pri" style={{ marginTop: 12 }} onClick={() => onTemplates(id)}>Templates</button>
       <div className="grid g2" style={{ marginTop: 12 }}>
         <Field label="Load #" value={l.loadRef} onChange={(v) => patch({ loadRef: v })} />

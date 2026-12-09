@@ -342,6 +342,8 @@ pre.tpl {
 .inline-fold summary { min-height: 36px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .fold-h { margin: 16px 0 8px; font-size: 0.95rem; font-weight: 500; letter-spacing: -0.02em; color: var(--paper); }
 .attach { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ai-missing { margin: 6px 0 0; padding-left: 18px; }
+.ai-missing li { margin: 2px 0; }
 .attach-list select, .attach-list input { width: auto; flex: 1; min-width: 0; }
 .attach-list .row { align-items: center; }
 
