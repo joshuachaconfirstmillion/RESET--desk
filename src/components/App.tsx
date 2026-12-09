@@ -43,6 +43,7 @@ function LockScreen({ onDone }: { onDone: () => void }) {
       {err && <p className="err">{err}</p>}
       <button className="btn pri" style={{ width: "100%", marginTop: 12 }} disabled={busy || !p1}>{first ? "Create passcode" : "Unlock"}</button>
       {!first && <p><button type="button" className="btn sm" onClick={forgot}>Forgot passcode (erases this device)</button></p>}
+      <a className="site-link back-home" href="https://reset-fleet.pages.dev">Back to home</a>
     </form></div>
   );
 }

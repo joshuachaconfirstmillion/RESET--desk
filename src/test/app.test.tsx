@@ -45,6 +45,7 @@ describe("app", () => {
   it("shows the lock screen, then the desk with 32 prospects and 0 loads", async () => {
     render(<App />);
     expect(screen.getByText(/Set a passcode/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("https://reset-fleet.pages.dev");
     expect(screen.queryByText("Loads")).toBeNull();
     const [a, b] = screen.getAllByLabelText(/passcode/i);
     fireEvent.change(a, { target: { value: "abcdef" } });
@@ -65,6 +66,7 @@ describe("log out", () => {
     const { data, passcode } = await openDesk();
     fireEvent.click(screen.getByRole("button", { name: "Log out" }));
     expect(screen.getByText(/Enter your passcode/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Back to home" }).getAttribute("href")).toBe("https://reset-fleet.pages.dev");
     expect(screen.queryByText("Next best action")).toBeNull();
     expect(screen.getByRole("button", { name: /Forgot passcode/ })).toBeTruthy();
     expect(localStorage.getItem("reset-desk-data-v1")).toBe(data);
