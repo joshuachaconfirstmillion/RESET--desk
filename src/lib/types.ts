@@ -46,6 +46,8 @@ export type Load = {
   carrierDot?: string; authorityStart?: string; prebook?: "Carrier sourced" | "Carrier vetted" | null;
   stationLog?: StationEntry[]; checks?: Record<string, boolean>;
   vet?: { checks: Record<string, boolean>; flags: Record<string, boolean> };
+  /** Last Desk AI result for this load. Optional so older backups still open. */
+  ai?: { fields?: Record<string, string>; missing?: string[] };
 };
 
 

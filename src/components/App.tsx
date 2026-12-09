@@ -12,6 +12,7 @@ import { FollowUps } from "./FollowUps";
 import { Dispatch } from "./Dispatch";
 import { Dashboard } from "./Dashboard";
 import { Documents } from "./Documents";
+import { DeskKeySettings } from "./Paperwork";
 
 const PRIMARY = ["Dashboard", "Load Line", "Calls", "Loads", "Documents"] as const;
 const MORE = ["Follow-ups", "Dispatch", "Overview", "Pipeline", "Shippers", "Batches", "Contracts", "Analytics"] as const;
@@ -93,6 +94,7 @@ function BackupPanel({ onClose }: { onClose: () => void }) {
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ""; }} />
       </div>
       {msg && <p className="small">{msg}</p>}
+      <DeskKeySettings />
       <div className="card"><b>Change passcode</b>
         <Field label="New passcode" type="password" value={pc} onChange={setPc} />
         <button className="btn" style={{ marginTop: 8 }} disabled={pc.length < MIN_PASSCODE} onClick={async () => { await setPasscode(pc); setPc(""); setMsg("Passcode changed."); }}>Save new passcode</button>
